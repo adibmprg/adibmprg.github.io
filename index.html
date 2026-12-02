@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapparaga</title>
+<meta name="description" content="Mapparaga — kalkulator PLTS, portofolio, dan program riset energi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE: insinyur yang rapi — tegas, jelas, bisa dipercaya untuk angka.
+   IDEA: meja kerja kantor perencana: lembar hitung bergaris, stempel bata.
+   PICTURE: atap dengan larik panel surya di bawah busur matahari; di kalkulator, hasil besar langsung.
+   COLOUR and TYPE: batu #e7e4df, hitam, bata #c8371e, panel putih; Schibsted Grotesk.
+   LAYOUT: navigasi atas, beranda = gambar + tabel alat bergaris; tiap alat halaman sendiri (#hash). */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5d5853,#a59e96);--line:light-dark(#c9c4bd,#3a3531);--brick:light-dark(#c8371e,#ff6a4d);--soft:light-dark(#f3f1ed,#1d1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{font-weight:800;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.logo i{width:14px;height:14px;background:var(--brick);border-radius:50%;display:inline-block}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+nav a{text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;font-size:15px;color:var(--mute)}
+nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);background:var(--panel)}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0 0 12px;letter-spacing:-.015em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:clamp(26px,3vw,34px);font-weight:700}h3{font-size:20px;font-weight:700}
+p{margin:0 0 14px;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14px}
+.view{display:none}.view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th,td{text-align:left;padding:16px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid var(--ink)}
+td b{font-size:18px}.st{white-space:nowrap;font-size:14px;font-weight:700}
+.st.live{color:var(--brick)}.st.soon{color:var(--mute)}
+td a.go{font-weight:700;white-space:nowrap}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,2.4vw,28px)}
+label{display:block;font-weight:500;font-size:15px;margin:0 0 6px}
+.f{margin-bottom:18px}
+input,select{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+input:focus-visible,select:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:var(--soft);color:var(--mute);font:inherit;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.big{font-size:clamp(48px,7vw,80px);font-weight:800;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.big small{font-size:.35em;font-weight:700;margin-left:6px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin-top:20px}
+.kv div{padding:12px 0;border-bottom:1px solid var(--line);padding-right:12px}
+.kv dt{font-size:13px;color:var(--mute)}.kv dd{margin:2px 0 0;font-size:20px;font-weight:700;white-space:nowrap}
+.meter{margin:18px 0 4px}.meter .l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.meter .t{height:14px;background:var(--soft);border-radius:3px;overflow:hidden;border:1px solid var(--line)}.meter .t i{display:block;height:100%;background:var(--ink)}
+.meter .t i.b{background:var(--brick)}
+.warn{border-left:4px solid var(--brick);padding:10px 14px;background:var(--soft);font-size:14px;margin-top:14px}
+.warn:empty{display:none}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ph{border:1.5px dashed var(--line);border-radius:10px;padding:20px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--brick);margin-bottom:8px}
+ol.steps{padding-left:22px;max-width:68ch}ol.steps li{margin-bottom:8px}
+pre.code{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:13px;overflow-x:auto}
+.hm{background:transparent}.hm th,.hm td{padding:0;border:0;text-align:center;font-size:13px}.hm th{padding:6px 4px;border:0;color:var(--mute);font-weight:500;white-space:nowrap}
+.hm button{width:100%;min-width:52px;min-height:44px;border:2px solid var(--panel);border-radius:6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.hm button[aria-pressed=true]{outline:3px solid var(--brick);outline-offset:-1px}.hm td.na{color:var(--line)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:820px){.hero,.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav a{flex:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){#sun{animation:rise 2.4s ease-out both}@keyframes rise{from{transform:translate(-60px,60px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#beranda"><i></i>mapparaga</a>
+  <nav id="nav">
+    <a href="#beranda">Beranda</a>
+    <a href="#plts">Kalkulator PLTS</a>
+    <a href="#nesting">Riset Nesting</a>
+    <a href="#laser">Riset Laser</a>
+    <a href="#amsplanner">AMSPlanner</a>
+    <a href="#portofolio">Portofolio</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- BERANDA -->
+<section class="view" id="v-beranda">
+  <div class="band"><div class="wrap hero">
+    <div>
+      <h1>Alat hitung dan program riset energi, di satu tempat.</h1>
+      <p class="mute">Mapparaga mengumpulkan kalkulator teknik dan program penelitian saya: mulai dari ukuran PLTS atap untuk rumah Anda sampai riset laser cutting, nesting, dan perencanaan 3D printing.</p>
+      <div class="row"><a class="btn" href="#plts">Hitung kebutuhan PLTS</a><a class="btn alt" href="#portofolio">Lihat portofolio</a></div>
+    </div>
+    <svg viewBox="0 0 600 400" role="img" aria-label="Ilustrasi atap rumah dengan panel surya di bawah matahari">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--panel)"/><stop offset="1" stop-color="var(--soft)"/></linearGradient>
+        <linearGradient id="cell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2725"/><stop offset="1" stop-color="#0d0c0b"/></linearGradient>
+        <g id="pv"><rect width="62" height="38" rx="2" fill="url(#cell)"/><path d="M0 19H62M20.7 0V38M41.3 0V38" stroke="#4a4541" stroke-width="1"/><path d="M2 2h22" stroke="#7d7570" stroke-width="1.5" opacity=".6"/></g>
+      </defs>
+      <rect width="600" height="400" rx="12" fill="url(#sky)"/>
+      <path d="M60 300 A240 240 0 0 1 540 300" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/>
+      <g id="sun"><circle cx="410" cy="110" r="56" fill="var(--brick)" opacity=".15"/><circle cx="410" cy="110" r="36" fill="var(--brick)"/></g>
+      <path d="M40 400V300L300 300L560 300V400Z" fill="var(--line)" opacity=".5"/>
+      <path d="M90 330 L170 200 L470 200 L540 330Z" fill="#8a3a2a"/>
+      <path d="M90 330 L170 200 L180 200 L104 330Z" fill="#6c2b1e"/>
+      <path d="M470 200 L540 330 L528 330 L462 200Z" fill="#b0503b"/>
+      <g transform="translate(150 212) skewX(-22)">
+        <use href="#pv" x="40" y="0"/><use href="#pv" x="108" y="0"/><use href="#pv" x="176" y="0"/><use href="#pv" x="244" y="0"/>
+        <use href="#pv" x="40" y="44"/><use href="#pv" x="108" y="44"/><use href="#pv" x="176" y="44"/><use href="#pv" x="244" y="44"/>
+      </g>
+      <rect x="110" y="330" width="410" height="70" fill="var(--panel)"/>
+      <rect x="110" y="330" width="410" height="8" fill="var(--line)"/>
+      <rect x="160" y="352" width="54" height="48" fill="var(--soft)" stroke="var(--line)"/>
+      <rect x="390" y="352" width="70" height="34" fill="var(--soft)" stroke="var(--line)"/>
+      <path d="M300 352h40v48h-40z" fill="var(--ink)"/>
+    </svg>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <h2>Daftar alat</h2>
+    <table class="stack">
+      <thead><tr><th>Alat</th><th>Kegunaan</th><th>Status</th><th></th></tr></thead>
+      <tbody id="toolrows"></tbody>
+    </table>
+  </div></div>
+</section>
+
+<!-- KALKULATOR PLTS -->
+<section class="view" id="v-plts"><div class="band"><div class="wrap">
+  <h1>Kalkulator spesifikasi PLTS</h1>
+  <p class="mute">Masukkan ukuran MCB dan tagihan listrik bulanan. Hasil langsung diperbarui.</p>
+  <div class="calc">
+    <form class="card" id="f" autocomplete="off">
+      <div class="f"><label>Sistem</label>
+        <div class="seg" id="sys"><button type="button" data-v="ongrid">On-grid</button><button type="button" data-v="hybrid">Hybrid</button><button type="button" data-v="offgrid">Off-grid</button></div>
+        <div class="hint" id="syshint"></div></div>
+      <div class="two">
+        <div class="f"><label for="mcb">Besar MCB (ampere)</label><input id="mcb" type="number" min="1" step="1" inputmode="numeric" value="16"></div>
+        <div class="f"><label for="fasa">Fasa</label><select id="fasa"><option value="1">1 fasa (220 V)</option><option value="3">3 fasa (380 V)</option></select></div>
+      </div>
+      <div class="f"><label for="bill">Tagihan listrik per bulan (Rp)</label><input id="bill" type="text" inputmode="numeric" value="750.000"><div class="hint" id="dayaInfo"></div></div>
+      <div class="f" id="subWrap" hidden><label><input id="sub" type="checkbox" style="width:auto;min-height:0;margin-right:8px">Pelanggan 900 VA bersubsidi</label></div>
+      <details>
+        <summary>Asumsi teknis &amp; harga</summary>
+        <div class="two">
+          <div class="f"><label for="day">Porsi pemakaian siang (%)</label><input id="day" type="number" min="10" max="100" value="50"></div>
+          <div class="f"><label for="psh">Jam matahari puncak (jam/hari)</label><input id="psh" type="number" step="0.1" min="2" max="7" value="4.2"></div>
+          <div class="f"><label for="pr">Performance ratio (%)</label><input id="pr" type="number" min="50" max="95" value="78"></div>
+          <div class="f"><label for="wp">Daya per panel (Wp)</label><input id="wp" type="number" min="100" step="5" value="550"></div>
+          <div class="f"><label for="ppj">Pajak/PPJ di tagihan (%)</label><input id="ppj" type="number" min="0" max="15" step="0.5" value="0"></div>
+          <div class="f"><label for="aut">Otonomi baterai (hari)</label><input id="aut" type="number" min="1" max="5" value="1"></div>
+          <div class="f"><label for="cwp">Harga sistem (Rp per Wp)</label><input id="cwp" type="number" min="0" step="500" value="12000"></div>
+          <div class="f"><label for="cbat">Harga baterai (Rp per kWh)</label><input id="cbat" type="number" min="0" step="100000" value="7500000"></div>
+        </div>
+        <div class="hint">Tarif PLN otomatis mengikuti daya (tarif Okt–Des 2026). Harga adalah perkiraan; sesuaikan dengan penawaran vendor.</div>
+        <button type="button" class="btn alt" id="reset" style="margin-top:12px">Kembalikan asumsi awal</button>
+      </details>
+    </form>
+    <div>
+      <div class="card" aria-live="polite">
+        <div class="mute small">Kapasitas PLTS yang disarankan</div>
+        <div class="big" id="rKwp">–</div>
+        <div class="mute" id="rPanels"></div>
+        <dl class="kv" id="kv"></dl>
+        <div class="meter"><div class="l"><span>Pemakaian per bulan</span><b id="mUse"></b></div><div class="t"><i id="bUse" style="width:100%"></i></div></div>
+        <div class="meter"><div class="l"><span>Produksi PLTS per bulan</span><b id="mGen"></b></div><div class="t"><i class="b" id="bGen"></i></div></div>
+        <div class="warn" id="warn"></div>
+      </div>
+      <details class="card" style="margin-top:16px">
+        <summary>Cara perhitungan</summary>
+        <ol class="steps small">
+          <li>Daya tersambung = MCB × 220 V (× 3 untuk 3 fasa).</li>
+          <li>Pemakaian kWh/bulan = tagihan ÷ (1 + pajak) ÷ tarif per kWh golongan.</li>
+          <li>Energi target harian: on-grid hanya pemakaian siang (kelebihan ke PLN tidak dihitung sejak Permen ESDM 2/2024); hybrid &amp; off-grid seluruh pemakaian, porsi malam lewat baterai (efisiensi 90%).</li>
+          <li>kWp = energi target ÷ (jam matahari puncak × performance ratio).</li>
+          <li>Baterai = energi malam (+ hari otonomi) ÷ DoD 90% ÷ efisiensi 95%.</li>
+          <li>Penghematan = energi PLTS yang terpakai × tarif; balik modal = biaya ÷ penghematan tahunan.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- RISET NESTING -->
+<section class="view" id="v-nesting"><div class="band"><div class="wrap">
+  <span class="tag">Program penelitian</span>
+  <h1>Riset nesting</h1>
+  <p class="mute">Halaman untuk program penelitian nesting Anda. Tempelkan program atau unggah kodenya, dan saya pasang di sini sebagai alat yang bisa dijalankan langsung di browser.</p>
+  <div class="grid3">
+    <div class="ph"><h3>Latar &amp; tujuan</h3><p>Ringkasan masalah nesting yang diteliti, metode, dan tujuan penelitian.</p></div>
+    <div class="ph"><h3>Alat interaktif</h3><p>Input bentuk/ukuran lembar → tata letak potongan dan persentase pemanfaatan material.</p></div>
+    <div class="ph"><h3>Publikasi &amp; data</h3><p>Tautan paper, dataset, dan cara mengutip.</p></div>
+  </div>
+</div></div></section>
+
+<!-- RISET LASER -->
+<section class="view" id="v-laser"><div class="band"><div class="wrap">
+  <span class="tag">Program penelitian · JEMSE (under review)</span>
+  <h1>Kesesuaian geometri laser cutting dengan analisis IoU</h1>
+  <p class="mute">Program computer vision yang mengukur seberapa dekat potongan akrilik hasil laser cutting mengikuti kontur desainnya, hanya dari <b>satu foto tampak atas</b> dan <b>file desain SVG</b>, tanpa alat ukur. File desain sekaligus menjadi acuan bentuk dan skala panjang.</p>
+  <div class="calc" style="margin-top:20px">
+    <div class="card">
+      <h3>IoU per kondisi potong</h3>
+      <p class="small mute">28 spesimen PMMA hitam 2 mm, laser CO₂ 30 W. Ketuk sel untuk detail.</p>
+      <div class="scroll"><table class="hm" id="hm"></table></div>
+      <div class="hint" style="margin-top:8px">Makin gelap = IoU makin tinggi (potongan makin sesuai desain).</div>
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="mute small" id="hmT">Kondisi terpilih</div>
+      <div class="big" id="hmV">–</div>
+      <dl class="kv" id="hmKv"></dl>
+      <h3 style="margin-top:22px">Temuan utama</h3>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li>IoU berkisar dari <b>0,9490</b> (daya 80%, 10 mm/s) sampai <b>0,9803</b> (daya 10%, 100 mm/s).</li>
+        <li>IoU turun seiring daya laser (Spearman ρ = −0,884, p &lt; 0,001) dan, pada daya tetap, naik seiring kecepatan potong.</li>
+        <li>Tepi potongan berada 0,05–0,18 mm di dalam kontur desain; 0,01 IoU ≈ 0,04 mm deviasi tepi.</li>
+      </ul>
+    </div>
+  </div>
+  <h2 style="margin-top:40px">Alur metode</h2>
+  <img src="img/laser-workflow.jpg" alt="Alur metode: desain SVG, foto, segmentasi, kalibrasi skala, registrasi, perhitungan IoU" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff">
+  <ol class="steps" style="margin-top:18px">
+    <li><b>Acuan desain</b> dibaca dari SVG (milimeter) menjadi signed distance field.</li>
+    <li><b>Pelurusan</b> foto terhadap desain lewat registrasi kasar.</li>
+    <li><b>Segmentasi</b>: blur Gaussian → ambang Otsu → penghapusan pantulan → kontur terluar.</li>
+    <li><b>Kalibrasi skala tanpa pengukuran fisik</b>: skala dan offset kerf difit bersama; median skala menjadi skala bersama.</li>
+    <li><b>Registrasi</b> rigid yang memaksimalkan IoU, lalu hitung IoU, Dice, luas hilang/berlebih, dan deviasi tepi.</li>
+  </ol>
+  <div class="grid3" style="margin-top:28px">
+    <div class="card"><h3>Jalankan sendiri</h3><p class="small">Butuh Python ≥ 3.10. Foto komponen Anda + CSV kondisi + SVG desain.</p>
+      <pre class="code">pip install -r requirements.txt
+python laser_iou.py --photos FOTO \
+  --conditions KONDISI.csv \
+  --svg DESAIN.svg --out HASIL</pre></div>
+    <div class="card"><h3>Kode &amp; data</h3><p class="small">Kode MIT; foto, desain, hasil, dan gambar CC BY 4.0.</p><a class="btn" href="https://github.com/adibmprg/lasersustainable">Buka di GitHub</a></div>
+    <div class="card"><h3>Sitasi</h3><p class="small">S. Asmal, A. Mapparaga, F. N. Jannah, “Computer Vision-Based Evaluation of Geometric Conformity in Acrylic Laser Cutting Using Intersection over Union Analysis,” <i>Journal of Engineering Management and Systems Engineering</i> (under review).</p></div>
+  </div>
+</div></div></section>
+
+<!-- AMSPLANNER -->
+<section class="view" id="v-amsplanner"><div class="band"><div class="wrap">
+  <span class="tag">Program · Konferensi 3D printing</span>
+  <h1>AMS Planner</h1>
+  <div class="calc">
+    <div>
+      <p>Penyusun urutan cetak yang sadar filamen untuk printer dengan AMS 4 slot (misalnya Bambu Lab A1 mini + AMS lite). Program membaca warna dan jenis filamen langsung dari file G-code/3MF, lalu menghitung urutan cetak yang meminimalkan waktu ganti spool dan jumlah kunjungan operator.</p>
+      <p>Semua proses berjalan di browser: tidak perlu instalasi, file Anda tidak dikirim ke mana pun.</p>
+      <div class="row"><a class="btn" href="amsplanner/" target="_blank" rel="noopener">Buka aplikasi AMS Planner</a><a class="btn alt" href="https://github.com/adibmprg/ams-planner">GitHub</a></div>
+      <dl class="kv">
+        <div><dt>Contoh batch 12 job</dt><dd>425 s → 212,5 s</dd></div>
+        <div><dt>Algoritma</dt><dd>FIFO · greedy · ILS · GA · eksak</dd></div>
+        <div><dt>Input</dt><dd>.gcode · .3mf</dd></div>
+      </dl>
+    </div>
+    <img src="img/ams-ui.jpg" alt="Tampilan aplikasi AMS Planner" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line)">
+  </div>
+  <h2 style="margin-top:40px">Cara pakai</h2>
+  <ol class="steps">
+    <li>Seret file <b>.gcode</b>, <b>.gcode.3mf</b>, atau <b>.3mf</b> ke aplikasi; warna dan jenis filamen terbaca otomatis.</li>
+    <li>Lengkapi filamen yang tidak terbaca dengan sekali klik dari riwayat filamen.</li>
+    <li>Isi spool yang sedang terpasang di AMS.</li>
+    <li>Di bagian <b>Plan</b>, mode <b>Auto</b> membandingkan semua algoritma dan memakai urutan terbaik. Tombol “Load example batch” memuat 12 job contoh dari paper.</li>
+  </ol>
+  <p class="small mute">Waktu ganti per kunjungan (A1 mini + AMS lite, rata-rata 10 percobaan): 1 spool 46 s, 2 spool 74,5 s, 3 spool 103 s, 4 spool 134,7 s.</p>
+  <img src="img/ams-reduction.jpg" alt="Grafik pengurangan waktu ganti spool per algoritma" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:12px">
+</div></div></section>
+
+<!-- PORTOFOLIO -->
+<section class="view" id="v-portofolio"><div class="band"><div class="wrap">
+  <h1>Adib Mapparaga</h1>
+  <p class="mute">Riset di persimpangan manufaktur, computer vision, dan optimasi: laser cutting, 3D printing, nesting, dan energi surya.</p>
+  <div class="row" style="margin-bottom:28px"><a class="btn alt" href="https://orcid.org/0009-0008-3474-205X">ORCID 0009-0008-3474-205X</a><a class="btn alt" href="https://github.com/adibmprg">GitHub adibmprg</a></div>
+  <h2>Proyek</h2>
+  <table class="stack">
+    <thead><tr><th>Proyek</th><th>Bidang</th><th>Tautan</th></tr></thead>
+    <tbody id="projrows"></tbody>
+  </table>
+  <div class="ph" style="margin-top:24px"><h3>Profil lengkap</h3><p>Pendidikan, afiliasi, dan kontak belum diisi. Kirimkan CV atau ringkasannya untuk melengkapi bagian ini.</p></div>
+</div></div></section>
+</main>
+
+<footer class="band" style="padding-block:24px"><div class="wrap row" style="justify-content:space-between">
+  <span>© <span id="yr"></span> mapparaga.com</span>
+  <span>Hasil kalkulator adalah perkiraan awal; pastikan dengan survei dan vendor PLTS.</span>
+</div></footer>
+
+<script>
+{
+const tools=[
+ {id:'plts',n:'Kalkulator PLTS',d:'Ukuran PLTS atap, jumlah panel, baterai, dan balik modal dari MCB dan tagihan bulanan.',s:'Aktif'},
+ {id:'nesting',n:'Riset Nesting',d:'Program penelitian penataan potongan pada lembar material.',s:'Segera'},
+ {id:'laser',n:'Riset Laser (IoU)',d:'Mengukur kesesuaian geometri potongan laser dari satu foto dan file desain.',s:'Aktif'},
+ {id:'amsplanner',n:'AMS Planner',d:'Urutan cetak 3D printer AMS yang meminimalkan waktu ganti filamen.',s:'Aktif'}];
+const $=id=>document.getElementById(id);
+$('toolrows').innerHTML=tools.map(t=>`<tr><td><b>${t.n}</b></td><td>${t.d}</td><td><span class="st ${t.s=='Aktif'?'live':'soon'}">${t.s}</span></td><td><a class="go" href="#${t.id}">Buka →</a></td></tr>`).join('');
+$('projrows').innerHTML=tools.map(t=>`<tr><td><b>${t.n}</b></td><td>${t.d}</td><td><a class="go" href="#${t.id}">Buka →</a></td></tr>`).join('');
+$('yr').textContent=new Date().getFullYear();
+
+const views=['beranda','plts','nesting','laser','amsplanner','portofolio'];
+function route(){
+  let h=location.hash.slice(1);if(h=='efisiensi')h='laser';const v=views.includes(h)?h:'beranda';
+  views.forEach(x=>$('v-'+x).classList.toggle('on',x==v));
+  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h)window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+/* ---- Kalkulator PLTS ---- */
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const num=(n,d=1)=>n.toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:0});
+const DEF={sys:'ongrid',mcb:16,fasa:'1',bill:'750.000',sub:false,day:50,psh:4.2,pr:78,wp:550,ppj:0,aut:1,cwp:12000,cbat:7500000};
+const keys=Object.keys(DEF).filter(k=>k!='sys');
+let st={...DEF};
+try{Object.assign(st,JSON.parse(localStorage.getItem('mpg-plts')||'{}'))}catch(e){}
+function fill(){keys.forEach(k=>{const el=$(k);if(el.type=='checkbox')el.checked=!!st[k];else el.value=st[k]})}
+fill();
+const INV=[1.5,2,3,3.6,4,5,6,8,10,12,15,20,25,30,40,50,60,80,100];
+const hints={ongrid:'Tanpa baterai. Hanya menutup pemakaian siang; kelebihan ekspor tidak lagi mengurangi tagihan.',hybrid:'Panel + baterai. Siang dipakai langsung, malam dari baterai, PLN sebagai cadangan.',offgrid:'Lepas dari PLN. Semua kebutuhan dari panel dan baterai.'};
+function tariff(va,sub){
+  if(va<=450)return[415,'R-1/TR 450 VA (subsidi)'];
+  if(va<=900)return sub?[605,'R-1/TR 900 VA subsidi']:[1352,'R-1/TR 900 VA'];
+  if(va<=2200)return[1444.70,'R-1/TR 1.300–2.200 VA'];
+  if(va<=5500)return[1699.53,'R-2/TR 3.500–5.500 VA'];
+  return[1699.53,'R-3/TR ≥ 6.600 VA'];
+}
+function calc(){
+  keys.forEach(k=>{const el=$(k);st[k]=el.type=='checkbox'?el.checked:el.value});
+  try{localStorage.setItem('mpg-plts',JSON.stringify(st))}catch(e){}
+  document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==st.sys));
+  $('syshint').textContent=hints[st.sys];
+  const A=+st.mcb||0,ph=+st.fasa,va=A*220*(ph==3?3:1);
+  const bill=+String(st.bill).replace(/\D/g,'')||0;
+  $('subWrap').hidden=!(va>450&&va<=900);
+  const [tar,gol]=tariff(va,st.sub&&va>450&&va<=900);
+  const ppj=(+st.ppj||0)/100,day=Math.min(Math.max(+st.day||50,10),100)/100,psh=+st.psh||4.2,pr=(+st.pr||78)/100,wp=+st.wp||550,aut=Math.max(1,+st.aut||1);
+  $('dayaInfo').textContent=va?`Daya tersambung ≈ ${num(va,0)} VA · ${gol} · Rp ${num(tar,2)}/kWh`:'';
+  const kwhM=bill/(1+ppj)/tar, kwhD=kwhM/30, night=kwhD*(1-day);
+  let eTarget, bat=0;
+  if(st.sys=='ongrid'){eTarget=kwhD*day}
+  else{eTarget=kwhD*day+night/0.9;
+    bat=st.sys=='hybrid'?night/0.9/0.95:(night+(aut-1)*kwhD)/0.9/0.95;}
+  const kwpNeed=eTarget/(psh*pr);
+  const panels=Math.max(kwpNeed>0?1:0,Math.ceil(kwpNeed*1000/wp));
+  const kwp=panels*wp/1000;
+  let invNeed=st.sys=='ongrid'?kwp*0.9:Math.max(kwp*0.9,va/1000*0.8);
+  const inv=INV.find(x=>x>=invNeed)||Math.ceil(invNeed);
+  const genM=kwp*psh*pr*30;
+  const usable=st.sys=='ongrid'?Math.min(genM,kwhM*day):Math.min(genM*(day+(1-day)*0.9),kwhM);
+  const save=usable*tar*(1+ppj);
+  const area=panels*(wp/550*2.58)*1.15;
+  const cost=kwp*1000*(+st.cwp||0)+bat*(+st.cbat||0);
+  const pay=save>0?cost/(save*12):0;
+  $('rKwp').innerHTML=kwp?`${num(kwp,2)}<small>kWp</small>`:'–';
+  $('rPanels').textContent=panels?`${panels} panel × ${wp} Wp`:'Isi tagihan untuk mulai menghitung';
+  const items=[['Pemakaian',`${num(kwhM,0)} kWh/bln`],['Rata-rata harian',`${num(kwhD,1)} kWh`],['Inverter',`${num(inv,1)} kW`],
+    ['Baterai',bat?`${num(bat,1)} kWh`:'Tidak perlu'],['Luas atap',`± ${num(area,0)} m²`],['Hemat per bulan',rp(save)],
+    ['Perkiraan biaya',rp(cost)],['Balik modal',pay?`${num(pay,1)} tahun`:'–']];
+  $('kv').innerHTML=items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const mx=Math.max(kwhM,genM,1);
+  $('mUse').textContent=num(kwhM,0)+' kWh';$('mGen').textContent=num(genM,0)+' kWh';
+  $('bUse').style.width=(kwhM/mx*100)+'%';$('bGen').style.width=(genM/mx*100)+'%';
+  const w=[];
+  if(va&&kwhD>va/1000*24*0.7)w.push('Tagihan tampak terlalu besar untuk daya ini — periksa lagi besar MCB atau nominal tagihan.');
+  if(st.sys=='ongrid'&&kwp*1000>va&&va)w.push('Kapasitas melebihi daya tersambung. Batas 100% sudah dihapus Permen ESDM 2/2024, tetapi persetujuan tetap bergantung kuota PLTS atap PLN di wilayah Anda.');
+  if(va<=900&&va&&st.sys=='ongrid')w.push('Untuk daya kecil dengan tarif rendah, balik modal on-grid biasanya lama; pertimbangkan efisiensi peralatan lebih dulu.');
+  if(st.sys=='ongrid')w.push('On-grid wajib didaftarkan ke PLN (lewat PLN Mobile) sesuai jadwal pendaftaran kuota.');
+  $('warn').innerHTML=w.map(x=>`<div>${x}</div>`).join('');
+}
+$('f').addEventListener('input',calc);
+$('bill').addEventListener('blur',e=>{const n=+e.target.value.replace(/\D/g,'');e.target.value=n?n.toLocaleString('id-ID'):'';calc()});
+document.querySelectorAll('#sys button').forEach(b=>b.addEventListener('click',()=>{st.sys=b.dataset.v;calc()}));
+$('reset').addEventListener('click',()=>{const keep={sys:st.sys,mcb:st.mcb,fasa:st.fasa,bill:st.bill,sub:st.sub};st={...DEF,...keep};fill();calc()});
+calc();
+
+/* ---- Heatmap riset laser ---- */
+const LD=[[10,10,0.9784,0.075],[10,25,0.9778,0.078],[10,50,0.9788,0.073],[10,100,0.9803,0.067],[20,10,0.9717,0.1],[20,25,0.9693,0.108],[20,50,0.9715,0.1],[20,100,0.972,0.098],[20,200,0.9788,0.072],[20,250,0.9765,0.082],[40,10,0.9637,0.13],[40,25,0.9689,0.109],[40,50,0.9661,0.119],[40,100,0.9695,0.107],[40,200,0.9727,0.095],[40,250,0.9706,0.104],[60,10,0.9539,0.175],[60,25,0.9601,0.142],[60,50,0.9618,0.136],[60,100,0.9648,0.124],[60,200,0.9549,0.162],[60,250,0.9683,0.112],[80,10,0.949,0.189],[80,25,0.953,0.168],[80,50,0.9557,0.159],[80,100,0.9595,0.145],[80,200,0.9629,0.132],[80,250,0.9676,0.114]];
+const P=[10,20,40,60,80],V=[10,25,50,100,200,250],lo=0.949,hi=0.9803;
+const fmt=(x,d)=>x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+$('hm').innerHTML='<tr><th>Daya \\ kecepatan</th>'+V.map(v=>`<th>${v} mm/s</th>`).join('')+'</tr>'+P.map(p=>`<tr><th>${p}%</th>`+V.map(v=>{const r=LD.find(x=>x[0]==p&&x[1]==v);if(!r)return'<td class="na">–</td>';const t=(r[2]-lo)/(hi-lo),L=88-t*62;return `<td><button type="button" data-k="${p}-${v}" style="background:hsl(8 62% ${L}%);color:${L<55?'#fff':'#2a1410'}">${fmt(r[2],3).slice(1)}</button></td>`}).join('')+'</tr>').join('');
+function pick(k){const [p,v]=k.split('-').map(Number),r=LD.find(x=>x[0]==p&&x[1]==v);
+  document.querySelectorAll('#hm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));
+  $('hmT').textContent=`Daya ${p}% · kecepatan ${v} mm/s`;$('hmV').innerHTML=`${fmt(r[2],4)}<small>IoU</small>`;
+  $('hmKv').innerHTML=[['Deviasi tepi rata-rata',`${fmt(r[3],3)} mm`],['Peringkat',`${[...LD].sort((a,b)=>b[2]-a[2]).indexOf(r)+1} dari 28`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');}
+$('hm').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)});
+pick('10-100');
+}
+</script>
+</body>
+</html>
