@@ -201,7 +201,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .wtop>span:first-child{flex:1}.wtop small,.wtop i{display:block;font-size:14px;font-style:normal;opacity:.8;line-height:1.4}
 .wtop strong{display:block;font-size:clamp(28px,6vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
 .wtop .ub{flex:none;border:1.500px solid currentColor;border-radius:6px;padding:8px 14px;font-weight:700}
-.wset{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.wset .seg{flex:1 1 300px;max-width:440px}.wset .btn{font-size:15px;padding:0 14px}
+.wset{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.wset .seg{flex:1 1 300px;max-width:440px}@media(max-width:600px){.wset .btn{flex:1 1 auto}}.wset .btn{font-size:15px;padding:0 14px}
 #w-gulir{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 #w-kanvas{position:relative}#w-kanvas svg:not(.wav){position:absolute;inset:0}
 #w-kanvas path.g,#w-kanvas path.p{fill:none;stroke:var(--mute);stroke-width:2}#w-kanvas path.p{stroke:var(--line);stroke-dasharray:4 5}
@@ -214,6 +214,11 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 .wp span{display:grid;place-items:center;width:44px;height:44px;margin:auto;border-radius:50%;border:2px solid var(--brick);background:var(--panel);color:var(--brick);font-size:26px;line-height:1;font-weight:500}
 .wp:hover span{background:var(--brick);color:var(--panel)}.wp em{display:block;font-style:normal;font-size:14px;font-weight:500;line-height:26px;background:var(--panel);width:fit-content;margin:auto;padding:0 4px}
 .wn:focus-visible,.wp:focus-visible,.wtop:focus-visible,.wpilih button:focus-visible,.seg button:focus-visible,.wd button:focus-visible{outline:3px solid var(--brick);outline-offset:-3px}
+.wn b.tn{white-space:normal}.wn.wft{background:repeating-linear-gradient(135deg,var(--panel) 0 7px,var(--soft) 7px 9px)}.wn.wft .wu{font-size:14px}
+#w-pita{display:flex;gap:2px;height:44px;margin:6px 0 16px;border-radius:8px;overflow:hidden}#w-pita i{flex:1 1 0;display:flex;align-items:center;padding:0;font-style:normal;font-size:14px;font-weight:700;overflow:hidden}#w-pita span{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#w-pita .L{background:var(--ink);color:var(--bg)}#w-pita .P{background:var(--brick);color:light-dark(#fff,#171513)}#w-pita .sisa{background:var(--line)}
+.beda{color:var(--brick);font-weight:500}#w-pharta{display:none}
+.wc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.wc>span{flex:1}.wc b{width:28px;text-align:center;font-size:18px}.wc button{width:44px;height:44px;border-radius:50%;border:1.500px solid var(--brick);background:none;color:var(--brick);font:inherit;font-size:22px;line-height:1;cursor:pointer}.wc button:disabled{opacity:.3;cursor:default}
+@media print{:root,:root[data-theme]{color-scheme:light;--bg:#fff}header,footer,.wset,#v-waris .hint,#w-aksi,#w-toast,#v-waris details,.wp,#w-kanvas path.p,.wtop .ub{display:none!important}.band{padding:0}#w-pharta{display:block}#w-gulir{overflow:visible;border:0}.wtop{background:none;color:#000;padding:0}tr,li{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 #w-catatan{padding-left:20px;max-width:75ch}#w-catatan li{margin-bottom:8px}.nw{white-space:nowrap}
 .wd{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:12px;background:var(--panel);color:var(--ink);overflow:hidden}
 .wd[open]{display:flex}.wd::backdrop{background:rgb(0 0 0/.55)}.wd form{display:flex;flex-direction:column;flex:1;max-height:92dvh}
@@ -238,22 +243,26 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
       <button type="button" data-v="L"><svg class="wav xl" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 32c0-8 5-11 12-11s12 3 12 11z"/><circle cx="16" cy="14" r="6.5" class="muka"/><path d="M8.6 11.5 9.6 5q6.4-2.6 12.8 0l1 6.5q-7.4-2-14.800 0z"/></svg><b>Almarhum</b><span class="mute">Laki-laki</span></button>
       <button type="button" data-v="P"><svg class="wav P xl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c-7 0-9.500 5-9.500 11 0 5-1.500 7-3.500 9.500 0 0 0 5 1 8.500h24c1-3.500 1-8.500 1-8.500-2-2.500-3.500-4.500-3.500-9.500 0-6-2.500-11-9.500-11z"/><ellipse cx="16" cy="14" rx="5.200" ry="6" class="muka"/></svg><b>Almarhumah</b><span class="mute">Perempuan</span></button>
     </div>
+    <button type="button" class="btn alt" id="w-contoh" style="margin-top:16px">Lihat contoh terisi</button>
   </div>
   <div id="w-isi" hidden>
     <button type="button" class="wtop" id="w-buka"><span><small>Total harta</small><strong id="w-total"></strong><i id="w-bersih"></i></span><span class="ub">Isi harta &amp; hutang</span></button>
     <div class="wset">
       <div class="seg" id="w-metode" role="group" aria-label="Metode hitung"><button type="button" data-v="fikih">Fikih jumhur</button><button type="button" data-v="khi">KHI (peradilan)</button></div>
+      <button type="button" class="btn" id="w-bcepat">Isi cepat</button>
       <button type="button" class="btn alt" id="w-muat" hidden>Lihat seluruh bagan</button>
       <button type="button" class="btn alt" id="w-ulang">Mulai ulang</button>
     </div>
     <div id="w-gulir"><div id="w-kanvas"></div></div>
-    <p class="hint">Ketuk + untuk menambah keluarga yang masih hidup saat pewaris wafat; ketuk kartu untuk mengubah atau menghapus. Data tersimpan hanya di peramban ini.</p>
+    <p class="hint">Ketuk + untuk menambah, ketuk kartu untuk mengubah. Ada anak, saudara, atau orang tua yang wafat lebih dulu? Tandai di kartunya, lalu tambahkan cucu, keponakan, atau kakek/nenek. Data tersimpan hanya di peramban ini.</p>
     <p id="w-kosong" class="mute">Tambahkan ahli waris di bagan untuk melihat pembagiannya.</p>
     <div id="w-hasil" style="margin-top:32px">
       <h2>Rincian pembagian</h2>
+      <p id="w-pharta" class="small"></p>
+      <div id="w-pita" aria-hidden="true"></div>
       <table class="stack"><thead><tr><th>Ahli waris</th><th>Bagian</th><th>Nominal</th><th>Dasar</th></tr></thead><tbody id="w-baris"></tbody></table>
       <ul id="w-catatan" style="margin-top:18px"></ul>
-      <button type="button" class="btn" id="w-salin">Salin hasil</button>
+      <div class="row" id="w-aksi"><button type="button" class="btn" id="w-bagi" hidden>Bagikan</button><button type="button" class="btn alt" id="w-cetak">Cetak / simpan PDF</button><button type="button" class="btn alt" id="w-salin">Salin hasil</button></div>
     </div>
   </div>
   <details class="card" style="margin-top:28px">
@@ -261,8 +270,9 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
     <ol class="steps small">
       <li>Urutan: harta bersama dipisahkan, lalu biaya jenazah, hutang, dan wasiat (paling banyak 1/3). Sisanya dibagikan (QS An-Nisa 11–12; KHI 96, 171, 175, 201).</li>
       <li><b>Fikih jumhur</b>: anak perempuan tidak menghalangi saudara kandung/seayah; rad tidak diberikan kepada suami/istri. Detail khilafiah mengikuti mazhab Syafi‘i.</li>
-      <li><b>KHI (peradilan)</b>: anak laki-laki maupun perempuan menghalangi saudara (KHI 181–182; putusan MA No. 86 K/AG/1994); rad dibagi kepada semua ahli waris sesuai bunyi Pasal 193. Putusan pengadilan bisa berbeda.</li>
-      <li><b>Belum dihitung</b>: kakek, nenek, cucu, keponakan, paman, ahli waris pengganti (KHI 185), dan wasiat wajibah anak/orang tua angkat (KHI 209). Bila mereka ada, terutama saat ayah atau seorang anak sudah wafat lebih dulu, hasilnya bisa berubah.</li>
+      <li><b>KHI (peradilan)</b>: anak laki-laki maupun perempuan menghalangi saudara (KHI 181–182; putusan MA No. 86 K/AG/1994); cucu menggantikan orang tuanya yang wafat lebih dulu (KHI 185, dibatasi sampai derajat cucu oleh SEMA 3/2015); rad dibagi kepada semua ahli waris sesuai bunyi Pasal 193. Putusan pengadilan bisa berbeda.</li>
+      <li><b>Kakek dan saudara</b>: kakek dari pihak ayah menggantikan ayah; bila bersama saudara kandung/seayah dipakai cara Zaid bin Tsabit. Keponakan laki-laki dari saudara laki-laki kandung/seayah menjadi ashabah.</li>
+      <li><b>Belum dihitung</b>: paman dan keturunannya, buyut dan cicit, zawil arham, wasiat wajibah (KHI 209), dan ahli waris yang wafat setelah pewaris sebelum harta dibagi (munasakhat).</li>
       <li>Masukkan hanya ahli waris yang sah: beragama Islam, bukan pembunuh pewaris, dan bukan anak tiri atau anak angkat.</li>
     </ol>
     <p class="small">Untuk pembagian resmi atau bila ada sengketa, pastikan dengan ulama ahli faraid atau Pengadilan Agama.</p>
@@ -273,6 +283,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
     <div class="bd">
       <div class="f"><label id="w-o-gl">Jenis kelamin</label><div class="seg" id="w-o-g" role="group" aria-labelledby="w-o-gl"></div><div class="hint" id="w-o-ghint"></div></div>
       <div class="f" id="w-o-jenisw"><label id="w-o-jl">Hubungan saudara</label><div class="seg" id="w-o-jenis" role="group" aria-labelledby="w-o-jl"><button type="button" data-v="kandung">Kandung</button><button type="button" data-v="seayah">Seayah</button><button type="button" data-v="seibu">Seibu</button></div><div class="hint" id="w-o-jhint"></div></div>
+      <div class="f" id="w-o-statusw"><label id="w-o-sl">Status</label><div class="seg" id="w-o-status" role="group" aria-labelledby="w-o-sl"><button type="button" data-v="0">Masih hidup</button><button type="button" data-v="1">Wafat lebih dulu</button></div><div class="hint" id="w-o-shint"></div></div>
       <label for="w-o-nama">Nama (boleh dikosongkan)</label><input id="w-o-nama" maxlength="60">
     </div>
     <div class="ft"><button type="button" class="btn bahaya" id="w-o-hapus">Hapus</button><button type="button" class="btn alt" id="w-o-lagi">Simpan, tambah lagi</button><button class="btn">Simpan</button></div>
@@ -288,6 +299,11 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
       <div class="two"><div><label for="w-jenazah">Biaya jenazah (Rp)</label><input id="w-jenazah" inputmode="numeric" placeholder="0"></div><div><label for="w-wasiat">Wasiat (Rp)</label><input id="w-wasiat" inputmode="numeric" placeholder="0"></div></div>
     </div>
     <div class="ft"><div id="w-ring" aria-live="polite"></div><button class="btn">Selesai</button></div>
+  </form></dialog>
+  <dialog class="wd" id="w-cepat" aria-labelledby="w-c-judul"><form id="w-c-form">
+    <div class="hd"><h2 id="w-c-judul">Isi cepat keluarga</h2><button type="button" class="wx" data-tutup aria-label="Tutup">×</button></div>
+    <div class="bd"><p class="mute small">Tentukan jumlahnya dulu; nama bisa diisi nanti lewat kartu di bagan.</p><div id="w-c-isi"></div></div>
+    <div class="ft"><button class="btn">Selesai</button></div>
   </form></dialog>
   <div id="w-toast" role="status" hidden><span id="w-toast-t"></span><button type="button" id="w-urung">Urungkan</button></div>
 </div></div></section>
@@ -497,7 +513,7 @@ $('hm').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pic
 pick('10-100');
 }
 </script>
-<script src="faraid.js"></script>
-<script src="waris.js"></script>
+<script src="faraid.js?v=2"></script>
+<script src="waris.js?v=2"></script>
 </body>
 </html>
